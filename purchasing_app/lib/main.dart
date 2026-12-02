@@ -36,7 +36,7 @@ class PurchasingApp extends StatelessWidget {
           backgroundColor: Colors.white,
           elevation: 8,
           height: 70,
-          indicatorColor: seed.withOpacity(0.15),
+          indicatorColor: seed.withValues(alpha: 0.15),
           labelTextStyle: WidgetStateProperty.resolveWith((states) {
             final selected = states.contains(WidgetState.selected);
             return TextStyle(
