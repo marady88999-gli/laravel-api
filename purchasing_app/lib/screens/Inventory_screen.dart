@@ -4,6 +4,7 @@ import '../services/Fetch_list.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
+
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
 }
@@ -12,7 +13,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   static const lowStock = 20;
   late Future<List<Map<String, dynamic>>> _future;
   String _query = '';
-  String _filter = 'all'; // all | low | out
+  String _filter = 'all';
 
   @override
   void initState() {
@@ -35,38 +36,40 @@ class _InventoryScreenState extends State<InventoryScreen> {
           ),
         ],
       ),
-      body: FutureBuilder(
+      body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snap.hasError) return Center(child: Text('${snap.error}'));
+          if (snap.hasError) {
+            return Center(child: Text('${snap.error}'));
+          }
 
           final all = snap.data!;
           final totalValue = all.fold<double>(
             0,
-            (s, p) => s + toNum(p['stock']) * toNum(p['price']),
+            (sum, product) =>
+                sum + toNum(product['stock']) * toNum(product['price']),
           );
           final totalUnits = all.fold<double>(
             0,
-            (s, p) => s + toNum(p['stock']),
+            (sum, product) => sum + toNum(product['stock']),
           );
 
-          final items = all.where((p) {
-            final stock = toNum(p['stock']);
-            final okName = '${p['name']}'.toLowerCase().contains(
-              _query.toLowerCase(),
-            );
-            final okFilter =
-                _filter == 'all' ||
+          final items = all.where((product) {
+            final stock = toNum(product['stock']);
+            final matchesName = '${product['name']}'
+                .toLowerCase()
+                .contains(_query.toLowerCase());
+            final matchesFilter = _filter == 'all' ||
                 (_filter == 'low' && stock > 0 && stock <= lowStock) ||
                 (_filter == 'out' && stock <= 0);
-            return okName && okFilter;
+            return matchesName && matchesFilter;
           }).toList();
 
           return Column(
-            children: <Widget>[
+            children: [
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -95,7 +98,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     hintText: 'Search product name',
                     border: OutlineInputBorder(),
                   ),
-                  onChanged: (v) => setState(() => _query = v),
+                  onChanged: (value) => setState(() => _query = value),
                 ),
               ),
               Padding(
@@ -104,7 +107,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      for (final f in const {
+                      for (final filter in const {
                         'all': 'All',
                         'low': 'Low stock',
                         'out': 'Out of stock',
@@ -112,9 +115,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            label: Text(f.value),
-                            selected: _filter == f.key,
-                            onSelected: (_) => setState(() => _filter = f.key),
+                            label: Text(filter.value),
+                            selected: _filter == filter.key,
+                            onSelected: (_) =>
+                                setState(() => _filter = filter.key),
                           ),
                         ),
                     ],
@@ -125,20 +129,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 child: ListView.separated(
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (_, i) {
-                    final p = items[i];
-                    final stock = toNum(p['stock']);
-                    final Color color = stock <= 0
-                        ? Colors.red
-                        : stock <= lowStock
-                        ? Colors.orange
-                        : Colors.teal;
+                  itemBuilder: (_, index) {
+                    final product = items[index];
+                    final stock = toNum(product['stock']);
+                    final Color color = stock > 0
+                        ? stock <= lowStock
+                            ? Colors.orange
+                            : Colors.teal
+                        : Colors.red;
+
                     return ListTile(
                       leading: CircleAvatar(
                         backgroundColor: color.withValues(alpha: 0.15),
                         child: Icon(Icons.inventory_2, color: color),
                       ),
-                      title: Text('${p['name']}'),
+                      title: Text('${product['name']}'),
                       subtitle: LinearProgressIndicator(
                         value: (stock / 200).clamp(0.0, 1.0),
                         color: color,
@@ -164,22 +169,26 @@ class _InventoryScreenState extends State<InventoryScreen> {
 }
 
 class _Summary extends StatelessWidget {
-  final String label, value;
+  final String label;
+  final String value;
+
   const _Summary(this.label, this.value);
+
   @override
   Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(color: Colors.grey)),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: const TextStyle(color: Colors.grey)),
+              Text(
+                value,
+                style:
+                    const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }
