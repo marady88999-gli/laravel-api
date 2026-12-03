@@ -33,7 +33,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
   Future<List<Customer>> _fetch() =>
       ApiService.getCustomers(search: _searchController.text);
 
-  void _reload() => setState(() => _future = _fetch());
+ void _reload() {
+  setState(() {
+    _future = _fetch();
+  });
+}
 
   void _onSearchChanged(String _) {
     _debounce?.cancel();
