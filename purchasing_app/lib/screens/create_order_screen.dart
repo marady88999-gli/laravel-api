@@ -114,7 +114,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                     child: ListView(
                       children: [
                         DropdownButtonFormField<int>(
-                          value: _customerId,
+                          initialValue: _customerId,
                           decoration: const InputDecoration(
                             labelText: 'Customer',
                             border: OutlineInputBorder(),
@@ -131,7 +131,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                         ),
                         const SizedBox(height: 16),
                         DropdownButtonFormField<int>(
-                          value: _productId,
+                          initialValue: _productId,
                           decoration: const InputDecoration(
                             labelText: 'Product',
                             border: OutlineInputBorder(),
