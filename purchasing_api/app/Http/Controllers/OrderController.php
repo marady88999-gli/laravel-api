@@ -28,29 +28,29 @@ class OrderController extends Controller
 
         $request->validate([
             'customer_id' => 'nullable|integer|exists:customers,id',
-            'product_id'  => 'nullable|integer|exists:products,id',
-            'min_total'   => 'nullable|numeric|min:0',
-            'max_total'   => $maxTotalRules,
-            'from'        => 'nullable|date',
-            'to'          => $toRules,
-            'search'      => 'nullable|string|max:100',
+            'product_id' => 'nullable|integer|exists:products,id',
+            'min_total' => 'nullable|numeric|min:0',
+            'max_total' => $maxTotalRules,
+            'from' => 'nullable|date',
+            'to' => $toRules,
+            'search' => 'nullable|string|max:100',
         ]);
 
         return Order::with(['customer', 'product'])
-            ->when($request->filled('customer_id'), fn ($q) => $q->where('customer_id', $request->customer_id))
-            ->when($request->filled('product_id'), fn ($q) => $q->where('product_id', $request->product_id))
-            ->when($request->filled('min_total'), fn ($q) => $q->where('total', '>=', $request->min_total))
-            ->when($request->filled('max_total'), fn ($q) => $q->where('total', '<=', $request->max_total))
-            ->when($request->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', $request->from))
-            ->when($request->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', $request->to))
+            ->when($request->filled('customer_id'), fn($q) => $q->where('customer_id', $request->customer_id))
+            ->when($request->filled('product_id'), fn($q) => $q->where('product_id', $request->product_id))
+            ->when($request->filled('min_total'), fn($q) => $q->where('total', '>=', $request->min_total))
+            ->when($request->filled('max_total'), fn($q) => $q->where('total', '<=', $request->max_total))
+            ->when($request->filled('from'), fn($q) => $q->whereDate('created_at', '>=', $request->from))
+            ->when($request->filled('to'), fn($q) => $q->whereDate('created_at', '<=', $request->to))
             ->when($request->filled('search'), function ($q) use ($request) {
                 $s = $request->search;
                 $q->where(function ($q) use ($s) {
-                    $q->whereHas('customer', fn ($c) => $c->where('name', 'like', "%{$s}%"))
-                      ->orWhereHas('product', fn ($p) => $p->where('name', 'like', "%{$s}%"));
+                    $q->whereHas('customer', fn($c) => $c->where('name', 'like', "%{$s}%"))
+                        ->orWhereHas('product', fn($p) => $p->where('name', 'like', "%{$s}%"));
                 });
             })
-            ->latest()
+            ->orderBy('id', 'asc')
             ->get();
     }
 
@@ -62,17 +62,17 @@ class OrderController extends Controller
         $data = $request->validate(
             [
                 'customer_id' => 'required|integer|exists:customers,id',
-                'product_id'  => 'required|integer|exists:products,id',
-                'quantity'    => 'required|integer|min:1|max:100000',
+                'product_id' => 'required|integer|exists:products,id',
+                'quantity' => 'required|integer|min:1|max:100000',
             ],
             [
                 'customer_id.required' => 'Please select a customer.',
-                'customer_id.exists'   => 'The selected customer does not exist.',
-                'product_id.required'  => 'Please select a product.',
-                'product_id.exists'    => 'The selected product does not exist.',
-                'quantity.required'    => 'Quantity is required.',
-                'quantity.integer'     => 'Quantity must be a whole number.',
-                'quantity.min'         => 'Quantity must be at least 1.',
+                'customer_id.exists' => 'The selected customer does not exist.',
+                'product_id.required' => 'Please select a product.',
+                'product_id.exists' => 'The selected product does not exist.',
+                'quantity.required' => 'Quantity is required.',
+                'quantity.integer' => 'Quantity must be a whole number.',
+                'quantity.min' => 'Quantity must be at least 1.',
             ]
         );
 
