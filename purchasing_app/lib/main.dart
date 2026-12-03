@@ -100,6 +100,7 @@ class _HomePageState extends State<HomePage> {
           NavigationRail(
             selectedIndex: _index,
             onDestinationSelected: (i) => setState(() => _index = i),
+            groupAlignment: -0.4, // ប្តូរ -1.0 (លើ) ដល់ 1.0 (ក្រោម)
             labelType: NavigationRailLabelType.all,
             backgroundColor: Colors.white,
             minWidth: 90,
