@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/product.dart';
 import '../services/api_service.dart';
 
@@ -30,9 +32,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<List<Product>> _fetch() => ApiService.getProducts(
-        search: _searchController.text,
-        inStockOnly: _inStockOnly,
-      );
+    search: _searchController.text,
+    inStockOnly: _inStockOnly,
+  );
 
   void _reload() => setState(() => _future = _fetch());
 
@@ -93,7 +95,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        snapshot.error.toString().replaceFirst('Exception: ', ''),
+                        snapshot.error.toString().replaceFirst(
+                          'Exception: ',
+                          '',
+                        ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.red),
                       ),
@@ -108,11 +113,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   onRefresh: _refresh,
                   child: ListView.separated(
                     itemCount: products.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, i) {
                       final p = products[i];
                       return ListTile(
-                        leading: const CircleAvatar(child: Icon(Icons.inventory_2)),
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.inventory_2),
+                        ),
                         title: Text(p.name),
                         subtitle: Text(
                           p.stock > 0 ? 'Stock: ${p.stock}' : 'Out of stock',
