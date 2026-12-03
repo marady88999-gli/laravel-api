@@ -1,15 +1,26 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import '../models/customer.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 
 class ApiService {
-  // Windows / Chrome:      http://127.0.0.1:8000/api
-  // Android Emulator:      http://10.0.2.2:8000/api
-  // Real phone:            http://YOUR_PC_IP:8000/api
-  static const String baseUrl = 'http://127.0.0.1:8000/api';
+  // Real phone: ដាក់ IP កុំព្យូទ័ររបស់អ្នក (ឧ. 192.168.1.10) ហើយប្តូរ useRealPhone = true
+  static const bool useRealPhone = false;
+  static const String _pcIp = '192.168.1.10';
+
+  // Chrome / Windows:   http://127.0.0.1:8000/api
+  // Android Emulator:   http://10.0.2.2:8000/api
+  // Real phone:         http://YOUR_PC_IP:8000/api
+  static String get baseUrl {
+    if (useRealPhone) return 'http://$_pcIp:8000/api';
+    if (kIsWeb) return 'http://127.0.0.1:8000/api';
+    if (Platform.isAndroid) return 'http://10.0.2.2:8000/api';
+    return 'http://127.0.0.1:8000/api';
+  }
 
   static const Duration _timeout = Duration(seconds: 15);
 
