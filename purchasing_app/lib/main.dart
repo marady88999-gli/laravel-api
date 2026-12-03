@@ -4,6 +4,7 @@ import 'screens/Dashboard_screen.dart';
 import 'screens/Inventory_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/products_screen.dart';
+import 'widgets/squareup_logo.dart'; // ← បន្ថែមថ្មី
 
 void main() {
   runApp(const PurchasingApp());
@@ -17,7 +18,7 @@ class PurchasingApp extends StatelessWidget {
     const seed = Color(0xFF00897B); // ប្តូរពណ៌នៅទីនេះ
 
     return MaterialApp(
-      title: 'Purchasing System',
+      title: 'SQUAREUP', // ← ប្តូរឈ្មោះ
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -115,6 +116,25 @@ class _HomePageState extends State<HomePage> {
             unselectedLabelTextStyle: TextStyle(
               fontSize: 12,
               color: Colors.grey.shade600,
+            ),
+            // ← បន្ថែម logo + ឈ្មោះ នៅលើគេក្នុងម៉ឺនុយ
+            leading: const Padding(
+              padding: EdgeInsets.only(top: 40, bottom: 8),
+              child: Column(
+                children: [
+                  SquareUpLogo(size: 48),
+                  SizedBox(height: 8),
+                  Text(
+                    'SQUAREUP',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                      color: seed,
+                    ),
+                  ),
+                ],
+              ),
             ),
             destinations: const [
               NavigationRailDestination(
