@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'screens/customers_screen.dart';
-import 'screens/Dashboard_screen.dart';
+import 'screens/dashboard_screen.dart'; // ← កែជាអក្សរតូច ឱ្យត្រូវនឹងឈ្មោះឯកសារ
 import 'screens/Inventory_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/products_screen.dart';
-import 'widgets/squareup_logo.dart'; // ← បន្ថែមថ្មី
+import 'widgets/squareup_logo.dart';
+
+const String kAppName = 'SQUAREUP'; // ប្តូរឈ្មោះកម្មវិធីនៅទីនេះកន្លែងតែមួយ
+const Color kSeed = Color(0xFF00897B); // ប្តូរពណ៌នៅទីនេះ
 
 void main() {
   runApp(const PurchasingApp());
@@ -15,19 +18,17 @@ class PurchasingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF00897B); // ប្តូរពណ៌នៅទីនេះ
-
     return MaterialApp(
-      title: 'SQUAREUP', // ← ប្តូរឈ្មោះ
+      title: kAppName,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: seed),
+        colorScheme: ColorScheme.fromSeed(seedColor: kSeed),
         scaffoldBackgroundColor: const Color(0xFFF5F7FA),
         appBarTheme: const AppBarTheme(
           centerTitle: true,
           elevation: 0,
-          backgroundColor: seed,
+          backgroundColor: kSeed,
           foregroundColor: Colors.white,
           titleTextStyle: TextStyle(
             fontSize: 20,
@@ -43,12 +44,12 @@ class PurchasingApp extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: seed, width: 2),
+            borderSide: const BorderSide(color: kSeed, width: 2),
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: seed,
+            backgroundColor: kSeed,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
             shape: RoundedRectangleBorder(
@@ -58,7 +59,7 @@ class PurchasingApp extends StatelessWidget {
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-            backgroundColor: seed,
+            backgroundColor: kSeed,
             foregroundColor: Colors.white,
             minimumSize: const Size.fromHeight(50),
             shape: RoundedRectangleBorder(
@@ -84,8 +85,6 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF00897B);
-
     // Screens are rebuilt on each switch so data is always fresh.
     final screens = [
       const DashboardScreen(),
@@ -105,32 +104,32 @@ class _HomePageState extends State<HomePage> {
             labelType: NavigationRailLabelType.all,
             backgroundColor: Colors.white,
             minWidth: 90,
-            indicatorColor: seed.withValues(alpha: 0.15),
-            selectedIconTheme: const IconThemeData(color: seed),
+            indicatorColor: kSeed.withValues(alpha: 0.15),
+            selectedIconTheme: const IconThemeData(color: kSeed),
             unselectedIconTheme: IconThemeData(color: Colors.grey.shade600),
             selectedLabelTextStyle: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: seed,
+              color: kSeed,
             ),
             unselectedLabelTextStyle: TextStyle(
               fontSize: 12,
               color: Colors.grey.shade600,
             ),
-            // ← បន្ថែម logo + ឈ្មោះ នៅលើគេក្នុងម៉ឺនុយ
+            // logo + ឈ្មោះ នៅលើគេក្នុងម៉ឺនុយ
             leading: const Padding(
               padding: EdgeInsets.only(top: 40, bottom: 8),
               child: Column(
                 children: [
-                  SquareUpLogo(size: 48),
+                  SquareUpLogo(size: 56),
                   SizedBox(height: 8),
                   Text(
-                    'SQUAREUP',
+                    kAppName,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1,
-                      color: seed,
+                      color: kSeed,
                     ),
                   ),
                 ],
