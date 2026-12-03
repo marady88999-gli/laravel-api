@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/customer.dart';
 import '../models/order.dart';
 import '../services/api_service.dart';
@@ -16,6 +18,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
   final _searchController = TextEditingController();
   Timer? _debounce;
   List<Customer> _customers = [];
+  String? _customerLoadError;
   int? _customerId;
   DateTimeRange? _range;
   late Future<List<Order>> _future;
@@ -24,9 +27,23 @@ class _OrdersScreenState extends State<OrdersScreen> {
   void initState() {
     super.initState();
     _future = _fetch();
-    ApiService.getCustomers().then((list) {
-      if (mounted) setState(() => _customers = list);
-    }).catchError((_) {});
+    _loadCustomers();
+  }
+
+  Future<void> _loadCustomers() async {
+    try {
+      final customers = await ApiService.getCustomers();
+      if (!mounted) return;
+      setState(() {
+        _customers = customers;
+        _customerLoadError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _customerLoadError = error.toString().replaceFirst('Exception: ', '');
+      });
+    }
   }
 
   @override
@@ -39,14 +56,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
   String _fmt(DateTime d) => d.toIso8601String().substring(0, 10);
 
   bool get _filtersActive =>
-      _searchController.text.isNotEmpty || _customerId != null || _range != null;
+      _searchController.text.isNotEmpty ||
+      _customerId != null ||
+      _range != null;
 
   Future<List<Order>> _fetch() => ApiService.getOrders(
-        search: _searchController.text,
-        customerId: _customerId,
-        from: _range == null ? null : _fmt(_range!.start),
-        to: _range == null ? null : _fmt(_range!.end),
-      );
+    search: _searchController.text,
+    customerId: _customerId,
+    from: _range == null ? null : _fmt(_range!.start),
+    to: _range == null ? null : _fmt(_range!.end),
+  );
 
   void _reload() => setState(() => _future = _fetch());
 
@@ -62,13 +81,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
       initialDateRange: _range,
     );
-    if (picked != null) {
-      _range = picked;
-      _reload();
-    }
+    if (!mounted || picked == null) return;
+    _range = picked;
+    _reload();
   }
 
   void _clearFilters() {
+    _debounce?.cancel();
     _searchController.clear();
     _customerId = null;
     _range = null;
@@ -165,6 +184,28 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       ),
                   ],
                 ),
+                if (_customerLoadError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Could not load customers: $_customerLoadError',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _loadCustomers,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -180,7 +221,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        snapshot.error.toString().replaceFirst('Exception: ', ''),
+                        snapshot.error.toString().replaceFirst(
+                          'Exception: ',
+                          '',
+                        ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.red),
                       ),
@@ -196,12 +240,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   child: ListView.separated(
                     padding: const EdgeInsets.only(bottom: 88),
                     itemCount: orders.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, i) {
                       final o = orders[i];
                       return ListTile(
                         leading: CircleAvatar(child: Text('#${o.id}')),
-                        title: Text(o.customer?.name ?? 'Customer ${o.customerId}'),
+                        title: Text(
+                          o.customer?.name ?? 'Customer ${o.customerId}',
+                        ),
                         subtitle: Text(
                           '${o.product?.name ?? 'Product ${o.productId}'} x ${o.quantity}',
                         ),

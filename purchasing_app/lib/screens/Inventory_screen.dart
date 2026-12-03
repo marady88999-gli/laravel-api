@@ -66,7 +66,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           }).toList();
 
           return Column(
-            children: [
+            children: <Widget>[
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -100,39 +100,42 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    for (final f in const {
-                      'all': 'All',
-                      'low': 'Low stock',
-                      'out': 'Out of stock',
-                    }.entries)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(f.value),
-                          selected: _filter == f.key,
-                          onSelected: (_) => setState(() => _filter = f.key),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final f in const {
+                        'all': 'All',
+                        'low': 'Low stock',
+                        'out': 'Out of stock',
+                      }.entries)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(f.value),
+                            selected: _filter == f.key,
+                            onSelected: (_) => setState(() => _filter = f.key),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               Expanded(
                 child: ListView.separated(
                   itemCount: items.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (_, i) {
                     final p = items[i];
                     final stock = toNum(p['stock']);
-                    final color = stock <= 0
+                    final Color color = stock <= 0
                         ? Colors.red
                         : stock <= lowStock
                         ? Colors.orange
                         : Colors.teal;
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: color.withOpacity(0.15),
+                        backgroundColor: color.withValues(alpha: 0.15),
                         child: Icon(Icons.inventory_2, color: color),
                       ),
                       title: Text('${p['name']}'),
