@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../models/customer.dart';
 import '../models/product.dart';
 import '../services/api_service.dart';
@@ -37,18 +38,20 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
 
   Future<void> _loadData() async {
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object>([
         ApiService.getCustomers(),
         ApiService.getProducts(),
       ]);
+      if (!mounted) return;
       setState(() {
         _customers = results[0] as List<Customer>;
         _products = results[1] as List<Product>;
         _loading = false;
       });
-    } catch (e) {
+    } catch (error) {
+      if (!mounted) return;
       setState(() {
-        _loadError = e.toString().replaceFirst('Exception: ', '');
+        _loadError = error.toString().replaceFirst('Exception: ', '');
         _loading = false;
       });
     }
@@ -106,89 +109,205 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
-              ? Center(child: Text('Error: $_loadError'))
-              : Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Form(
-                    key: _formKey,
-                    child: ListView(
-                      children: [
-                        DropdownButtonFormField<int>(
-                          initialValue: _customerId,
-                          decoration: const InputDecoration(
-                            labelText: 'Customer',
-                            border: OutlineInputBorder(),
+          ? Center(child: Text('Error: $_loadError'))
+          : Padding(
+              padding: const EdgeInsets.all(16),
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  children: [
+                    // Customer (searchable)
+                    SearchableDropdown<Customer>(
+                      label: 'Customer',
+                      items: _customers,
+                      selectedId: _customerId,
+                      getId: (c) => c.id,
+                      getLabel: (c) => '${c.name} (#${c.id})',
+                      getSearchText: (c) => '${c.name} ${c.id}',
+                      onChanged: (v) => setState(() => _customerId = v),
+                      validator: (v) =>
+                          v == null ? 'Please select a customer' : null,
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Product (searchable)
+                    SearchableDropdown<Product>(
+                      label: 'Product',
+                      items: _products,
+                      selectedId: _productId,
+                      getId: (p) => p.id,
+                      getLabel: (p) => '${p.name} (stock: ${p.stock})',
+                      getSearchText: (p) => '${p.name} ${p.id}',
+                      onChanged: (v) => setState(() => _productId = v),
+                      validator: (v) =>
+                          v == null ? 'Please select a product' : null,
+                    ),
+                    const SizedBox(height: 16),
+
+                    TextFormField(
+                      controller: _quantityController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      decoration: const InputDecoration(
+                        labelText: 'Quantity',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (v) {
+                        final qty = int.tryParse(v ?? '');
+                        if (qty == null || qty < 1) {
+                          return 'Quantity must be at least 1';
+                        }
+                        final product = _selectedProduct;
+                        if (product != null && qty > product.stock) {
+                          return 'Only ${product.stock} in stock';
+                        }
+                        return null;
+                      },
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Total: \$${_total.toStringAsFixed(2)}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: _submitting ? null : _submit,
+                      child: _submitting
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Create Order'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+/// Dropdown ដែលអាចវាយអក្សរ/លេខ ដើម្បី filter បញ្ជី
+class SearchableDropdown<T extends Object> extends StatelessWidget {
+  final String label;
+  final List<T> items;
+  final int? selectedId;
+  final int Function(T) getId;
+  final String Function(T) getLabel;
+  final String Function(T) getSearchText; // អ្វីដែលអាចវាយរកបាន
+  final ValueChanged<int?> onChanged;
+  final String? Function(int?)? validator;
+
+  const SearchableDropdown({
+    super.key,
+    required this.label,
+    required this.items,
+    required this.selectedId,
+    required this.getId,
+    required this.getLabel,
+    required this.getSearchText,
+    required this.onChanged,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    T? selected;
+    for (final i in items) {
+      if (getId(i) == selectedId) selected = i;
+    }
+
+    return FormField<int>(
+      initialValue: selectedId,
+      validator: validator,
+      builder: (state) {
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            return Autocomplete<T>(
+              initialValue: TextEditingValue(
+                text: selected != null ? getLabel(selected) : '',
+              ),
+              displayStringForOption: getLabel,
+              optionsBuilder: (TextEditingValue value) {
+                final q = value.text.toLowerCase().trim();
+                if (q.isEmpty) return items;
+                return items.where(
+                  (i) => getSearchText(i).toLowerCase().contains(q),
+                );
+              },
+              onSelected: (item) {
+                state.didChange(getId(item));
+                onChanged(getId(item));
+              },
+              fieldViewBuilder:
+                  (context, controller, focusNode, onFieldSubmitted) {
+                    return ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: controller,
+                      builder: (context, value, _) {
+                        return TextField(
+                          controller: controller,
+                          focusNode: focusNode,
+                          decoration: InputDecoration(
+                            labelText: label,
+                            border: const OutlineInputBorder(),
+                            errorText: state.errorText,
+                            suffixIcon: value.text.isEmpty
+                                ? const Icon(Icons.arrow_drop_down)
+                                : IconButton(
+                                    icon: const Icon(Icons.clear),
+                                    onPressed: () {
+                                      controller.clear();
+                                      state.didChange(null);
+                                      onChanged(null);
+                                    },
+                                  ),
                           ),
-                          items: _customers
-                              .map((c) => DropdownMenuItem(
-                                    value: c.id,
-                                    child: Text('${c.name} (#${c.id})'),
-                                  ))
-                              .toList(),
-                          onChanged: (v) => setState(() => _customerId = v),
-                          validator: (v) =>
-                              v == null ? 'Please select a customer' : null,
-                        ),
-                        const SizedBox(height: 16),
-                        DropdownButtonFormField<int>(
-                          initialValue: _productId,
-                          decoration: const InputDecoration(
-                            labelText: 'Product',
-                            border: OutlineInputBorder(),
-                          ),
-                          items: _products
-                              .map((p) => DropdownMenuItem(
-                                    value: p.id,
-                                    child: Text('${p.name} (stock: ${p.stock})'),
-                                  ))
-                              .toList(),
-                          onChanged: (v) => setState(() => _productId = v),
-                          validator: (v) =>
-                              v == null ? 'Please select a product' : null,
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _quantityController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          decoration: const InputDecoration(
-                            labelText: 'Quantity',
-                            border: OutlineInputBorder(),
-                          ),
-                          validator: (v) {
-                            final qty = int.tryParse(v ?? '');
-                            if (qty == null || qty < 1) {
-                              return 'Quantity must be at least 1';
+                          onChanged: (text) {
+                            // បើអ្នកប្រើកែអក្សរ ក្រោយពីបានជ្រើសរើស ត្រូវ reset
+                            if (state.value != null) {
+                              state.didChange(null);
+                              onChanged(null);
                             }
-                            final product = _selectedProduct;
-                            if (product != null && qty > product.stock) {
-                              return 'Only ${product.stock} in stock';
-                            }
-                            return null;
                           },
-                          onChanged: (_) => setState(() {}),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Total: \$${_total.toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: _submitting ? null : _submit,
-                          child: _submitting
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Text('Create Order'),
-                        ),
-                      ],
+                        );
+                      },
+                    );
+                  },
+              optionsViewBuilder: (context, onSelected, options) {
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    elevation: 4,
+                    borderRadius: BorderRadius.circular(8),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: 250,
+                        maxWidth: constraints.maxWidth,
+                      ),
+                      child: ListView.builder(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        itemCount: options.length,
+                        itemBuilder: (context, index) {
+                          final option = options.elementAt(index);
+                          return ListTile(
+                            dense: true,
+                            title: Text(getLabel(option)),
+                            onTap: () => onSelected(option),
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 }
