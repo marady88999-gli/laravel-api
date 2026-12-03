@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/customer.dart';
 import '../services/api_service.dart';
 
@@ -39,8 +41,38 @@ class _CustomersScreenState extends State<CustomersScreen> {
   }
 
   Future<void> _refresh() async {
-    _reload();
-    await _future;
+    _debounce?.cancel();
+    final future = _fetch();
+    setState(() => _future = future);
+    await future;
+  }
+
+  Widget _messageView(Widget message) => CustomScrollView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    slivers: [
+      SliverFillRemaining(hasScrollBody: false, child: Center(child: message)),
+    ],
+  );
+
+  Widget _buildCustomers(List<Customer> customers) {
+    if (customers.isEmpty) {
+      return _messageView(const Text('No customers found'));
+    }
+
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: customers.length,
+      separatorBuilder: (_, _) => const Divider(height: 1),
+      itemBuilder: (context, i) {
+        final c = customers[i];
+        return ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.person)),
+          title: Text(c.name),
+          subtitle: Text('${c.phone}\n${c.address}'),
+          isThreeLine: true,
+        );
+      },
+    );
   }
 
   @override
@@ -66,41 +98,30 @@ class _CustomersScreenState extends State<CustomersScreen> {
             child: FutureBuilder<List<Customer>>(
               future: _future,
               builder: (context, snapshot) {
+                final Widget content;
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Padding(
+                  content = _messageView(const CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  content = _messageView(
+                    Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        snapshot.error.toString().replaceFirst('Exception: ', ''),
+                        snapshot.error.toString().replaceFirst(
+                          'Exception: ',
+                          '',
+                        ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.red),
                       ),
                     ),
                   );
+                } else {
+                  content = _buildCustomers(
+                    snapshot.data ?? const <Customer>[],
+                  );
                 }
-                final customers = snapshot.data!;
-                if (customers.isEmpty) {
-                  return const Center(child: Text('No customers found'));
-                }
-                return RefreshIndicator(
-                  onRefresh: _refresh,
-                  child: ListView.separated(
-                    itemCount: customers.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (context, i) {
-                      final c = customers[i];
-                      return ListTile(
-                        leading: const CircleAvatar(child: Icon(Icons.person)),
-                        title: Text(c.name),
-                        subtitle: Text('${c.phone}\n${c.address}'),
-                        isThreeLine: true,
-                      );
-                    },
-                  ),
-                );
+
+                return RefreshIndicator(onRefresh: _refresh, child: content);
               },
             ),
           ),
