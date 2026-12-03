@@ -36,7 +36,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
     inStockOnly: _inStockOnly,
   );
 
-  void _reload() => setState(() => _future = _fetch());
+  void _reload() {
+    setState(() {
+      _future = _fetch();
+    });
+  }
 
   void _onSearchChanged(String _) {
     _debounce?.cancel();
