@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/customer.dart';
 import '../models/product.dart';
 import '../services/api_service.dart';
@@ -11,6 +12,7 @@ class CreateOrderScreen extends StatefulWidget {
 }
 
 class _CreateOrderScreenState extends State<CreateOrderScreen> {
+  final _formKey = GlobalKey<FormState>();
   List<Customer> _customers = [];
   List<Product> _products = [];
   bool _loading = true;
@@ -46,17 +48,24 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       });
     } catch (e) {
       setState(() {
-        _loadError = e.toString();
+        _loadError = e.toString().replaceFirst('Exception: ', '');
         _loading = false;
       });
     }
   }
 
+  Product? get _selectedProduct {
+    for (final p in _products) {
+      if (p.id == _productId) return p;
+    }
+    return null;
+  }
+
   double get _total {
     final qty = int.tryParse(_quantityController.text) ?? 0;
-    final product = _products.where((p) => p.id == _productId);
-    if (product.isEmpty) return 0;
-    return product.first.price * qty;
+    final product = _selectedProduct;
+    if (product == null) return 0;
+    return product.price * qty;
   }
 
   void _showMessage(String text, {bool error = false}) {
@@ -69,25 +78,22 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   }
 
   Future<void> _submit() async {
-    final qty = int.tryParse(_quantityController.text);
-    if (_customerId == null || _productId == null || qty == null || qty < 1) {
-      _showMessage('Please select a customer, a product and a valid quantity',
-          error: true);
-      return;
-    }
+    // Client-side validation
+    if (!_formKey.currentState!.validate()) return;
 
     setState(() => _submitting = true);
     try {
       await ApiService.createOrder(
         customerId: _customerId!,
         productId: _productId!,
-        quantity: qty,
+        quantity: int.parse(_quantityController.text),
       );
       if (!mounted) return;
       _showMessage('Order created successfully');
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
+      // Server-side validation errors (for example: not enough stock)
       _showMessage(e.toString().replaceFirst('Exception: ', ''), error: true);
       setState(() => _submitting = false);
     }
@@ -103,66 +109,84 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               ? Center(child: Text('Error: $_loadError'))
               : Padding(
                   padding: const EdgeInsets.all(16),
-                  child: ListView(
-                    children: [
-                      DropdownButtonFormField<int>(
-                        value: _customerId,
-                        decoration: const InputDecoration(
-                          labelText: 'Customer',
-                          border: OutlineInputBorder(),
+                  child: Form(
+                    key: _formKey,
+                    child: ListView(
+                      children: [
+                        DropdownButtonFormField<int>(
+                          value: _customerId,
+                          decoration: const InputDecoration(
+                            labelText: 'Customer',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: _customers
+                              .map((c) => DropdownMenuItem(
+                                    value: c.id,
+                                    child: Text('${c.name} (#${c.id})'),
+                                  ))
+                              .toList(),
+                          onChanged: (v) => setState(() => _customerId = v),
+                          validator: (v) =>
+                              v == null ? 'Please select a customer' : null,
                         ),
-                        items: _customers
-                            .map((c) => DropdownMenuItem(
-                                  value: c.id,
-                                  child: Text(c.name),
-                                ))
-                            .toList(),
-                        onChanged: (v) => setState(() => _customerId = v),
-                      ),
-                      const SizedBox(height: 16),
-                      DropdownButtonFormField<int>(
-                        value: _productId,
-                        decoration: const InputDecoration(
-                          labelText: 'Product',
-                          border: OutlineInputBorder(),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<int>(
+                          value: _productId,
+                          decoration: const InputDecoration(
+                            labelText: 'Product',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: _products
+                              .map((p) => DropdownMenuItem(
+                                    value: p.id,
+                                    child: Text('${p.name} (stock: ${p.stock})'),
+                                  ))
+                              .toList(),
+                          onChanged: (v) => setState(() => _productId = v),
+                          validator: (v) =>
+                              v == null ? 'Please select a product' : null,
                         ),
-                        items: _products
-                            .map((p) => DropdownMenuItem(
-                                  value: p.id,
-                                  child: Text(
-                                    '${p.name} (stock: ${p.stock})',
-                                  ),
-                                ))
-                            .toList(),
-                        onChanged: (v) => setState(() => _productId = v),
-                      ),
-                      const SizedBox(height: 16),
-                      TextField(
-                        controller: _quantityController,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Quantity',
-                          border: OutlineInputBorder(),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _quantityController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          decoration: const InputDecoration(
+                            labelText: 'Quantity',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (v) {
+                            final qty = int.tryParse(v ?? '');
+                            if (qty == null || qty < 1) {
+                              return 'Quantity must be at least 1';
+                            }
+                            final product = _selectedProduct;
+                            if (product != null && qty > product.stock) {
+                              return 'Only ${product.stock} in stock';
+                            }
+                            return null;
+                          },
+                          onChanged: (_) => setState(() {}),
                         ),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Total: \$${_total.toStringAsFixed(2)}',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: _submitting ? null : _submit,
-                        child: _submitting
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Text('Create Order'),
-                      ),
-                    ],
+                        const SizedBox(height: 16),
+                        Text(
+                          'Total: \$${_total.toStringAsFixed(2)}',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text('Create Order'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
     );
