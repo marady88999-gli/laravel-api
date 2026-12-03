@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/customers_screen.dart';
+import 'screens/dashboard_screen.dart';
+import 'screens/inventory_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/products_screen.dart';
 
@@ -103,7 +105,9 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     // Screens are rebuilt on each switch so data is always fresh.
     final screens = [
+      const DashboardScreen(),
       const ProductsScreen(),
+      const InventoryScreen(),
       const CustomersScreen(),
       const OrdersScreen(),
     ];
@@ -115,9 +119,19 @@ class _HomePageState extends State<HomePage> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.inventory_2_outlined),
             selectedIcon: Icon(Icons.inventory_2),
             label: 'Products',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.warehouse_outlined),
+            selectedIcon: Icon(Icons.warehouse),
+            label: 'Inventory',
           ),
           NavigationDestination(
             icon: Icon(Icons.people_outline),
