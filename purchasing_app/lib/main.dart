@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/customers_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/inventory_screen.dart';
+import 'screens/Dashboard_screen.dart';
+import 'screens/Inventory_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/products_screen.dart';
 
