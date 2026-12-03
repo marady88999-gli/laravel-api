@@ -13,9 +13,9 @@ class SampleDataSeeder extends Seeder
         // Edit phone and address below to the real values if you have them
         $customers = [
             ['name' => 'Kun Channy',         'phone' => '012 111 111', 'address' => 'Phnom Penh'],
-            ['name' => 'Navet SereyVathana', 'phone' => '012 222 222', 'address' => 'Phnom Penh'],
+            ['name' => 'Navet SereyVathana', 'phone' => '012 353 337', 'address' => 'Phnom Penh'],
             ['name' => 'Suo Marady',         'phone' => '096 7928657', 'address' => 'Kampong cham'],
-            ['name' => 'Chea Lanet',         'phone' => '012 333 333', 'address' => 'Phnom Penh'],
+            ['name' => 'Chea Lanet',         'phone' => '011 999 159', 'address' => 'Phnom Penh'],
         ];
 
         foreach ($customers as $c) {
