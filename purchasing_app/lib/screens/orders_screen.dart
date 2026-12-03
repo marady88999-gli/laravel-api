@@ -67,7 +67,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
     to: _range == null ? null : _fmt(_range!.end),
   );
 
-  void _reload() => setState(() => _future = _fetch());
+ void _reload() {
+  setState(() {
+    _future = _fetch();
+  });
+}
 
   void _onSearchChanged(String _) {
     _debounce?.cancel();

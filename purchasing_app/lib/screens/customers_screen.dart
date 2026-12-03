@@ -48,11 +48,14 @@ class _CustomersScreenState extends State<CustomersScreen> {
   }
 
   Widget _messageView(Widget message) => CustomScrollView(
-    physics: const AlwaysScrollableScrollPhysics(),
-    slivers: [
-      SliverFillRemaining(hasScrollBody: false, child: Center(child: message)),
-    ],
-  );
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: message),
+          ),
+        ],
+      );
 
   Widget _buildCustomers(List<Customer> customers) {
     if (customers.isEmpty) {
@@ -64,11 +67,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
       itemCount: customers.length,
       separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
-        final c = customers[i];
+        final customer = customers[i];
         return ListTile(
           leading: const CircleAvatar(child: Icon(Icons.person)),
-          title: Text(c.name),
-          subtitle: Text('${c.phone}\n${c.address}'),
+          title: Text(customer.name),
+          subtitle: Text('${customer.phone}\n${customer.address}'),
           isThreeLine: true,
         );
       },
@@ -99,6 +102,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               future: _future,
               builder: (context, snapshot) {
                 final Widget content;
+
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   content = _messageView(const CircularProgressIndicator());
                 } else if (snapshot.hasError) {
@@ -107,9 +111,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
                       padding: const EdgeInsets.all(16),
                       child: Text(
                         snapshot.error.toString().replaceFirst(
-                          'Exception: ',
-                          '',
-                        ),
+                              'Exception: ',
+                              '',
+                            ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Colors.red),
                       ),
@@ -121,7 +125,10 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   );
                 }
 
-                return RefreshIndicator(onRefresh: _refresh, child: content);
+                return RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: content,
+                );
               },
             ),
           ),
