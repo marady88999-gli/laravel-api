@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/customers_screen.dart';
-import 'screens/dashboard_screen.dart'; // ← កែជាអក្សរតូច ឱ្យត្រូវនឹងឈ្មោះឯកសារ
-import 'screens/Inventory_screen.dart';
+import 'screens/dashboard_screen.dart';
+import 'screens/inventory_screen.dart'; // file name must be lowercase: inventory_screen.dart
 import 'screens/orders_screen.dart';
 import 'screens/products_screen.dart';
 import 'widgets/squareup_logo.dart';
@@ -97,71 +97,82 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       body: Row(
         children: [
-          NavigationRail(
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            groupAlignment: -0.4, // ប្តូរ -1.0 (លើ) ដល់ 1.0 (ក្រោម)
-            labelType: NavigationRailLabelType.all,
-            backgroundColor: Colors.white,
-            minWidth: 90,
-            indicatorColor: kSeed.withValues(alpha: 0.15),
-            selectedIconTheme: const IconThemeData(color: kSeed),
-            unselectedIconTheme: IconThemeData(color: Colors.grey.shade600),
-            selectedLabelTextStyle: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: kSeed,
-            ),
-            unselectedLabelTextStyle: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade600,
-            ),
-            // logo + ឈ្មោះ នៅលើគេក្នុងម៉ឺនុយ
-            leading: const Padding(
-              padding: EdgeInsets.only(top: 40, bottom: 8),
-              child: Column(
-                children: [
-                  SquareUpLogo(size: 56),
-                  SizedBox(height: 8),
-                  Text(
-                    kAppName,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1,
+          // LayoutBuilder + scroll: the menu never overflows on short screens
+          LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: NavigationRail(
+                    selectedIndex: _index,
+                    onDestinationSelected: (i) => setState(() => _index = i),
+                    groupAlignment: -0.4, // ប្តូរ -1.0 (លើ) ដល់ 1.0 (ក្រោម)
+                    labelType: NavigationRailLabelType.all,
+                    backgroundColor: Colors.white,
+                    minWidth: 90,
+                    indicatorColor: kSeed.withValues(alpha: 0.15),
+                    selectedIconTheme: const IconThemeData(color: kSeed),
+                    unselectedIconTheme:
+                        IconThemeData(color: Colors.grey.shade600),
+                    selectedLabelTextStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
                       color: kSeed,
                     ),
+                    unselectedLabelTextStyle: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade600,
+                    ),
+                    // logo + ឈ្មោះ នៅលើគេក្នុងម៉ឺនុយ
+                    leading: const Padding(
+                      padding: EdgeInsets.only(top: 40, bottom: 8),
+                      child: Column(
+                        children: [
+                          SquareUpLogo(size: 56),
+                          SizedBox(height: 8),
+                          Text(
+                            kAppName,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1,
+                              color: kSeed,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    destinations: const [
+                      NavigationRailDestination(
+                        icon: Icon(Icons.dashboard_outlined),
+                        selectedIcon: Icon(Icons.dashboard),
+                        label: Text('Dashboard'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.inventory_2_outlined),
+                        selectedIcon: Icon(Icons.inventory_2),
+                        label: Text('Products'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.warehouse_outlined),
+                        selectedIcon: Icon(Icons.warehouse),
+                        label: Text('Inventory'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.people_outline),
+                        selectedIcon: Icon(Icons.people),
+                        label: Text('Customers'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.receipt_long_outlined),
+                        selectedIcon: Icon(Icons.receipt_long),
+                        label: Text('Orders'),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-            destinations: const [
-              NavigationRailDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard),
-                label: Text('Dashboard'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.inventory_2_outlined),
-                selectedIcon: Icon(Icons.inventory_2),
-                label: Text('Products'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.warehouse_outlined),
-                selectedIcon: Icon(Icons.warehouse),
-                label: Text('Inventory'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.people_outline),
-                selectedIcon: Icon(Icons.people),
-                label: Text('Customers'),
-              ),
-              NavigationRailDestination(
-                icon: Icon(Icons.receipt_long_outlined),
-                selectedIcon: Icon(Icons.receipt_long),
-                label: Text('Orders'),
-              ),
-            ],
           ),
           const VerticalDivider(width: 1),
           Expanded(child: screens[_index]),

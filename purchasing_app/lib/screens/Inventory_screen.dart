@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../services/Fetch_list.dart';
+import '../services/fetch_list.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -59,10 +59,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
           final items = all.where((product) {
             final stock = toNum(product['stock']);
-            final matchesName = '${product['name']}'
-                .toLowerCase()
-                .contains(_query.toLowerCase());
-            final matchesFilter = _filter == 'all' ||
+            final matchesName = '${product['name']}'.toLowerCase().contains(
+              _query.toLowerCase(),
+            );
+            final matchesFilter =
+                _filter == 'all' ||
                 (_filter == 'low' && stock > 0 && stock <= lowStock) ||
                 (_filter == 'out' && stock <= 0);
             return matchesName && matchesFilter;
@@ -134,8 +135,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     final stock = toNum(product['stock']);
                     final Color color = stock > 0
                         ? stock <= lowStock
-                            ? Colors.orange
-                            : Colors.teal
+                              ? Colors.orange
+                              : Colors.teal
                         : Colors.red;
 
                     return ListTile(
@@ -176,19 +177,18 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: const TextStyle(color: Colors.grey)),
-              Text(
-                value,
-                style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              ),
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.grey)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
