@@ -83,14 +83,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _index = 0;
 
-  static const _items = <({IconData icon, IconData selectedIcon, String label})>[
-    (icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard, label: 'Dashboard'),
-    (icon: Icons.inventory_2_outlined, selectedIcon: Icons.inventory_2, label: 'Products'),
-    (icon: Icons.warehouse_outlined, selectedIcon: Icons.warehouse, label: 'Inventory'),
-    (icon: Icons.people_outline, selectedIcon: Icons.people, label: 'Customers'),
-    (icon: Icons.receipt_long_outlined, selectedIcon: Icons.receipt_long, label: 'Orders'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     // Screens are rebuilt on each switch so data is always fresh.
@@ -101,30 +93,6 @@ class _HomePageState extends State<HomePage> {
       const CustomersScreen(),
       const OrdersScreen(),
     ];
-
-    // Phone (narrow): bottom bar.  Tablet / Windows (wide): side menu.
-    final wide = MediaQuery.of(context).size.width >= 700;
-
-    if (!wide) {
-      return Scaffold(
-        body: screens[_index],
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          backgroundColor: Colors.white,
-          indicatorColor: kSeed.withValues(alpha: 0.15),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: [
-            for (final item in _items)
-              NavigationDestination(
-                icon: Icon(item.icon),
-                selectedIcon: Icon(item.selectedIcon, color: kSeed),
-                label: item.label,
-              ),
-          ],
-        ),
-      );
-    }
 
     return Scaffold(
       body: Row(
@@ -174,13 +142,32 @@ class _HomePageState extends State<HomePage> {
                         ],
                       ),
                     ),
-                    destinations: [
-                      for (final item in _items)
-                        NavigationRailDestination(
-                          icon: Icon(item.icon),
-                          selectedIcon: Icon(item.selectedIcon),
-                          label: Text(item.label),
-                        ),
+                    destinations: const [
+                      NavigationRailDestination(
+                        icon: Icon(Icons.dashboard_outlined),
+                        selectedIcon: Icon(Icons.dashboard),
+                        label: Text('Dashboard'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.inventory_2_outlined),
+                        selectedIcon: Icon(Icons.inventory_2),
+                        label: Text('Products'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.warehouse_outlined),
+                        selectedIcon: Icon(Icons.warehouse),
+                        label: Text('Inventory'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.people_outline),
+                        selectedIcon: Icon(Icons.people),
+                        label: Text('Customers'),
+                      ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.receipt_long_outlined),
+                        selectedIcon: Icon(Icons.receipt_long),
+                        label: Text('Orders'),
+                      ),
                     ],
                   ),
                 ),
