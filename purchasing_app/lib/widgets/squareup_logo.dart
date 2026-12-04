@@ -3,15 +3,48 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Square logo: blue "SU" letters + red/blue swoosh ellipse.
+/// If [assetPath] is given, it tries to load that image first.
+/// If the file is missing, it falls back to the painted logo (no error).
 class SquareUpLogo extends StatelessWidget {
   final double size;
   final bool darkBackground; // true = black tile, false = white tile
+  final String? assetPath; // e.g. 'assets/images/logo.png'
 
   const SquareUpLogo({
     super.key,
     this.size = 48,
     this.darkBackground = true,
+    this.assetPath,
   });
+
+  @override
+  Widget build(BuildContext context) {
+    final painted = _PaintedLogo(size: size, darkBackground: darkBackground);
+
+    if (assetPath == null) return painted;
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.2),
+        child: Image.asset(
+          assetPath!,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => painted,
+        ),
+      ),
+    );
+  }
+}
+
+class _PaintedLogo extends StatelessWidget {
+  final double size;
+  final bool darkBackground;
+
+  const _PaintedLogo({required this.size, required this.darkBackground});
 
   @override
   Widget build(BuildContext context) {
@@ -81,11 +114,13 @@ class _LogoPainter extends CustomPainter {
 class SquareUpBrand extends StatelessWidget {
   final double logoSize;
   final Color textColor;
+  final String? assetPath;
 
   const SquareUpBrand({
     super.key,
     this.logoSize = 36,
     this.textColor = Colors.white,
+    this.assetPath,
   });
 
   @override
@@ -93,15 +128,18 @@ class SquareUpBrand extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SquareUpLogo(size: logoSize),
+        SquareUpLogo(size: logoSize, assetPath: assetPath),
         const SizedBox(width: 10),
-        Text(
-          'SQUAREUP',
-          style: TextStyle(
-            color: textColor,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.4,
+        Flexible(
+          child: Text(
+            'SQUAREUP',
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: textColor,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.4,
+            ),
           ),
         ),
       ],
