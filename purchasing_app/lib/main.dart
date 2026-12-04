@@ -1,6 +1,5 @@
 // lib/main.dart
 import 'package:flutter/material.dart';
-import 'package:purchasing_app/widgets/squareup_logo.dart';
 import 'screens/customers_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/inventory_screen.dart';
@@ -84,7 +83,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _index = 0;
 
-  // ទំហំអេក្រង់ដែលចាប់ផ្តើមប្រើម៉ឺនុយខាងឆ្វេង (ក្រោមនេះប្រើម៉ឺនុយខាងក្រោម)
+  // អេក្រង់ទូលាយជាងនេះប្រើម៉ឺនុយខាងឆ្វេង តូចជាងនេះប្រើម៉ឺនុយខាងក្រោម
   static const double _wideBreakpoint = 600;
 
   @override
@@ -182,25 +181,7 @@ class _HomePageState extends State<HomePage> {
                 fontSize: 12,
                 color: Colors.grey.shade600,
               ),
-              // logo + ឈ្មោះ នៅលើគេក្នុងម៉ឺនុយ
-              leading: const Padding(
-                padding: EdgeInsets.only(top: 40, bottom: 8),
-                child: Column(
-                  children: [
-                    SquareUpLogo(size: 56),
-                    SizedBox(height: 8),
-                    Text(
-                      kAppName,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1,
-                        color: kSeed,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              // គ្មាន logo ទៀតទេ
               destinations: const [
                 NavigationRailDestination(
                   icon: Icon(Icons.dashboard_outlined),
