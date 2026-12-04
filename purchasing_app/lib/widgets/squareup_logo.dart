@@ -1,57 +1,46 @@
-// lib/widgets/squareup_logo.dart
 import 'package:flutter/material.dart';
 
-/// Logo (SP) from assets/images/logo.png
+/// Logo drawn with code, so no image file (assets/images/logo.png) is needed.
 class SquareUpLogo extends StatelessWidget {
   final double size;
 
-  const SquareUpLogo({
-    super.key,
-    this.size = 48,
-  });
+  const SquareUpLogo({super.key, this.size = 56});
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.2),
-      child: Image.asset(
-        'assets/images/logo.png',
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF26A69A), Color(0xFF00695C)],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: size * 0.14,
+            offset: Offset(0, size * 0.06),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-/// Logo + app name, for AppBar / headers.
-class SquareUpBrand extends StatelessWidget {
-  final double logoSize;
-  final Color textColor;
-
-  const SquareUpBrand({
-    super.key,
-    this.logoSize = 36,
-    this.textColor = Colors.white,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SquareUpLogo(size: logoSize),
-        const SizedBox(width: 10),
-        Text(
-          'SQUAREUP',
-          style: TextStyle(
-            color: textColor,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.4,
+      child: Center(
+        child: Container(
+          width: size * 0.52,
+          height: size * 0.52,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.white, width: size * 0.06),
+            borderRadius: BorderRadius.circular(size * 0.12),
+          ),
+          child: Icon(
+            Icons.arrow_upward_rounded,
+            color: Colors.white,
+            size: size * 0.32,
           ),
         ),
-      ],
+      ),
     );
   }
 }
