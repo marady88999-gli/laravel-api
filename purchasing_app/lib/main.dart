@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:purchasing_app/widgets/squareup_logo.dart';
 import 'screens/customers_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/inventory_screen.dart'; // file name must be lowercase: inventory_screen.dart
 import 'screens/orders_screen.dart';
 import 'screens/products_screen.dart';
-import 'widgets/squareup_logo.dart';
 
 const String kAppName = 'SQUAREUP'; // ប្តូរឈ្មោះកម្មវិធីនៅទីនេះកន្លែងតែមួយ
 const Color kSeed = Color(0xFF00897B); // ប្តូរពណ៌នៅទីនេះ
